@@ -1,34 +1,40 @@
 # ZedLivo AI
 
-A black, responsive AI chat website backed by Supabase Auth/Postgres and a Cloudflare Worker using Workers AI.
+ZedLivo is being rebuilt to meet a strict requirement: its AI model must be trained from random initialization and owned by this project.
 
-## Current MVP features
-- Supabase email/password authentication
-- Private conversations and messages protected by Row Level Security
-- Multilingual text chat (including Roman Urdu/Hinglish), coding, maths and science via GLM-4.7-Flash
-- Image analysis through Llama 4 Scout
-- Text-to-image generation through FLUX.1 Schnell
-- Sampled-frame video analysis (up to 6 sampled frames)
-- Browser speech recognition and speech synthesis for voice conversations
-- Whisper fallback transcription in browsers without Web Speech Recognition
+## Current state
 
-## Architecture
-- Frontend: static HTML/CSS/JavaScript hosted on Cloudflare Pages
-- Auth/database: Supabase project `zedlivo-ai` (Mumbai region)
-- AI API: Cloudflare Worker `zedlivo-api`
-- Voice/avatar video generation: HeyGen API integration is not configured yet. The ChatGPT HeyGen connector does not automatically provide credentials to this standalone website.
-- Multi-speaker diarization / speaker identity recognition is not implemented yet. Voice transcription is not identity verification.
+- Frontend: black, responsive ChatGPT-style interface deployed on Cloudflare Pages.
+- Backend: Cloudflare Worker now reports that model training is in progress and rejects AI inference requests.
+- Database: Supabase Auth/Postgres with private conversations, messages and memory tables protected by Row Level Security.
+- Model work: see the training directory for the first random-initialized, byte-level Transformer training code.
 
-## Deploy
-Cloudflare Pages project is connected to this GitHub repository. Build command: blank (static site). Build output directory: `/`.
+## Strict model ownership rule
 
-## Security notes
-- The Supabase publishable key in `index.html` is intended for public browser clients. Access is restricted by RLS policies.
-- Never place Supabase secret/service_role keys, Cloudflare API tokens, or HeyGen API secrets in browser code.
-- The Worker currently allows the expected Pages origin and localhost dev origins.
-- Configure Supabase email auth, allowed redirect URLs, and production domains before public launch.
+Do not connect or use any third-party pretrained model or third-party AI inference API in the ZedLivo product path. This includes pretrained chat, vision, image, speech, video or embedding models.
 
-## Limitations
-- Workers AI usage and model access follow the Cloudflare plan and model availability; it is not unlimited or a GPT-6 parity claim.
-- The first voice interface is browser-based turn-taking, not an always-on telephone/PSTN call.
-- Video understanding samples frames; it does not interpret every frame or guarantee exact event timelines.
+The current training code is a small text-only research baseline. No capable ZedLivo checkpoint has been trained yet. Until an owned checkpoint exists, the website intentionally does not route requests to another AI.
+
+## Train the first owned model
+
+1. Prepare original or properly licensed data in training/data/train.txt or training/data/train.jsonl.
+2. Install PyTorch using its official instructions and install training/requirements.txt.
+3. Run:
+
+~~~bash
+python -m training.train --data training/data/train.txt --steps 5000
+~~~
+
+4. Evaluate the checkpoint and record the exact dataset sources, licenses, configuration and metrics.
+5. Only after quality and safety checks, build an inference server that loads this ZedLivo-owned checkpoint.
+
+See training/README.md and training/data/README.md.
+
+## Important limitations
+
+- The first model is text-only and small; it cannot yet deliver GPT-6/Astra-level quality.
+- Byte-level tokenization can encode all Unicode scripts, but language ability comes from the quality and balance of the training data.
+- Image/video understanding and generation, speech recognition/synthesis, multi-speaker diarization and voice conversations require separate from-scratch model development and training.
+- Free Colab resources are not guaranteed or unlimited. Do not use a free Colab runtime as a permanent public website backend.
+- Never commit passwords, API tokens, Supabase secret/service_role keys or private credentials.
+- The Supabase publishable key in the website is intended for a public browser client; all private data access must remain protected by RLS.
