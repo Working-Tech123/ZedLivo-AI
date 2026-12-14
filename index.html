@@ -122,7 +122,7 @@ const API_BASE = "https://zedlivo-api.zedlivo.workers.dev";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = (id) => document.getElementById(id);
 let currentUser = null, currentConversation = null, messages = [], selectedFile = null, imageMode = false, busy = false;
-let authMode = "signin", voiceMode = false, voiceBusy = false, recognition = null, mediaRecorder = null, mediaStream = null, recordedChunks = [];
+let authMode = "signin", voiceMode = false, voiceBusy = false, voicePaused = false, recognitionActive = false, recognition = null, mediaRecorder = null, mediaStream = null, recordedChunks = [];
 let voiceLanguage = "auto", speechRate = 1;
 
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),3200)}
@@ -285,16 +285,16 @@ function speakReply(text){
 }
 function recognitionLanguage(){const v=$("voiceLanguage").value;return v==="auto"?(navigator.language||"en-US"):v}
 function startSpeechRecognition(){
- if(!voiceMode||voiceBusy)return;
+ if(!voiceMode||voiceBusy||voicePaused)return;
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){startRecorder();return}
  try{
   recognition=new SR();recognition.lang=recognitionLanguage();recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
   let finalText="";
-  recognition.onstart=()=>{$("voiceStatus").textContent="Listening… speak now";$("voiceOrb").classList.add("listening");$("voiceStart").textContent="■"};
+  recognition.onstart=()=>{recognitionActive=true;$("voiceStatus").textContent="Listening… speak now";$("voiceOrb").classList.add("listening");$("voiceStart").textContent="Ⅱ"};
   recognition.onresult=(event)=>{let interim="";for(let i=event.resultIndex;i<event.results.length;i++){const t=event.results[i][0].transcript;if(event.results[i].isFinal)finalText+=t;else interim+=t}$("voiceStatus").textContent=finalText||interim||"Listening…";if(finalText.trim()){voiceBusy=true;recognition.stop();$("voiceStatus").textContent="Thinking…";sendMessage(finalText.trim(),true)}};
-  recognition.onerror=(event)=>{$("voiceStatus").textContent=event.error==="not-allowed"?"Microphone permission denied.":"Voice error: "+event.error;};
-  recognition.onend=()=>{if(voiceMode&&!voiceBusy)setTimeout(startSpeechRecognition,350);else if(!voiceMode)$("voiceOrb").classList.remove("listening")};
+  recognition.onerror=(event)=>{if(event.error==="not-allowed")voicePaused=true;$("voiceStatus").textContent=event.error==="not-allowed"?"Microphone permission denied.":"Voice error: "+event.error;};
+  recognition.onend=()=>{recognitionActive=false;if(voiceMode&&!voiceBusy&&!voicePaused)setTimeout(startSpeechRecognition,350);else if(!voiceMode)$("voiceOrb").classList.remove("listening")};
   recognition.start();
  }catch(e){$("voiceStatus").textContent="Voice recognition could not start: "+e.message}
 }
@@ -314,10 +314,10 @@ async function startRecorder(){
 function stopRecorder(){if(mediaRecorder&&mediaRecorder.state!=="inactive")mediaRecorder.stop()}
 function startVoiceMode(){
  if(!currentUser){showAuth();return}
- voiceMode=true;voiceBusy=false;$("voiceOverlay").classList.add("show");$("voiceTitle").textContent="Talk with ZedLivo";$("voiceStatus").textContent="Starting microphone…";$("voiceStart").textContent="■";startSpeechRecognition();
+ voiceMode=true;voiceBusy=false;voicePaused=false;recognitionActive=false;$("voiceOverlay").classList.add("show");$("voiceTitle").textContent="Talk with ZedLivo";$("voiceStatus").textContent="Starting microphone…";$("voiceStart").textContent="Ⅱ";startSpeechRecognition();
 }
 function endVoiceMode(){
- voiceMode=false;voiceBusy=false;try{recognition?.stop()}catch{};try{stopRecorder()}catch{};if("speechSynthesis" in window)speechSynthesis.cancel();mediaStream?.getTracks().forEach(t=>t.stop());mediaStream=null;$("voiceOverlay").classList.remove("show");$("voiceOrb").classList.remove("listening");
+ voiceMode=false;voiceBusy=false;voicePaused=true;recognitionActive=false;try{recognition?.stop()}catch{};try{stopRecorder()}catch{};if("speechSynthesis" in window)speechSynthesis.cancel();mediaStream?.getTracks().forEach(t=>t.stop());mediaStream=null;$("voiceOverlay").classList.remove("show");$("voiceOrb").classList.remove("listening");
 }
 function toggleImageMode(){imageMode=!imageMode;$("imageMode").classList.toggle("active",imageMode);$("modeLabel").style.display=imageMode?"block":"none";$("prompt").placeholder=imageMode?"Describe the image you want to create…":"Message ZedLivo…";$("toolHint").textContent=imageMode?"Image generation":"Attach or ask anything";updateSend();$("prompt").focus()}
 async function init(){
@@ -343,7 +343,7 @@ $("removeFile").addEventListener("click",clearFile);
 $("imageMode").addEventListener("click",toggleImageMode);
 $("micButton").addEventListener("click",startVoiceMode);
 $("voiceCall").addEventListener("click",startVoiceMode);
-$("voiceStart").addEventListener("click",()=>{if(!voiceMode)return;if(mediaRecorder&&mediaRecorder.state==="recording"){stopRecorder();$("voiceStart").textContent="▶"}else{try{recognition?.stop()}catch{};startSpeechRecognition()}});
+$("voiceStart").addEventListener("click",()=>{if(!voiceMode)return;if(mediaRecorder&&mediaRecorder.state==="recording"){stopRecorder();$("voiceStart").textContent="▶";return}if(recognitionActive){voicePaused=true;try{recognition?.stop()}catch{};$("voiceStart").textContent="▶";$("voiceStatus").textContent="Paused. Tap Start to continue.";$("voiceOrb").classList.remove("listening");return}voicePaused=false;startSpeechRecognition()});
 $("voiceClose").addEventListener("click",endVoiceMode);
 $("languageSettings").addEventListener("click",()=>$("settingsOverlay").classList.add("show"));
 $("settingsClose").addEventListener("click",()=>$("settingsOverlay").classList.remove("show"));
