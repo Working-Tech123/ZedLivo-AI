@@ -46,7 +46,7 @@
  <main class="main">
   <header class="topbar">
    <div class="top-left"><button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button><button class="model-select" id="modelInfo">ZedLivo <small>AI</small></button></div>
-   <div class="top-right"><div class="status-pill"><span class="status-dot"></span> AI online</div><button class="top-button" id="voiceCall">◉ <span class="voice-top-label">Voice</span></button><button class="top-button" id="accountTop">Sign in</button></div>
+   <div class="top-right"><div class="status-pill"><span class="status-dot" style="background:#c99b4b"></span> Model training</div><button class="top-button" id="voiceCall">◉ <span class="voice-top-label">Voice</span></button><button class="top-button" id="accountTop">Sign in</button></div>
   </header>
   <section class="content">
    <div class="welcome" id="welcome">
@@ -313,8 +313,7 @@ async function startRecorder(){
 }
 function stopRecorder(){if(mediaRecorder&&mediaRecorder.state!=="inactive")mediaRecorder.stop()}
 function startVoiceMode(){
- if(!currentUser){showAuth();return}
- voiceMode=true;voiceBusy=false;voicePaused=false;recognitionActive=false;$("voiceOverlay").classList.add("show");$("voiceTitle").textContent="Talk with ZedLivo";$("voiceStatus").textContent="Starting microphone…";$("voiceStart").textContent="Ⅱ";startSpeechRecognition();
+ toast("ZedLivo ka apna speech model abhi train nahi hua. Third-party voice AI use nahi ki jayegi.");
 }
 function endVoiceMode(){
  voiceMode=false;voiceBusy=false;voicePaused=true;recognitionActive=false;try{recognition?.stop()}catch{};try{stopRecorder()}catch{};if("speechSynthesis" in window)speechSynthesis.cancel();mediaStream?.getTracks().forEach(t=>t.stop());mediaStream=null;$("voiceOverlay").classList.remove("show");$("voiceOrb").classList.remove("listening");
@@ -348,7 +347,7 @@ $("voiceClose").addEventListener("click",endVoiceMode);
 $("languageSettings").addEventListener("click",()=>$("settingsOverlay").classList.add("show"));
 $("settingsClose").addEventListener("click",()=>$("settingsOverlay").classList.remove("show"));
 $("settingsSave").addEventListener("click",()=>{voiceLanguage=$("chatLanguage").value;$("voiceLanguage").value=voiceLanguage;speechRate=Number($("speechRate").value);$("settingsOverlay").classList.remove("show");toast("Voice preferences saved.")});
-$("modelInfo").addEventListener("click",()=>toast("ZedLivo uses cloud-hosted AI models. Model routing will expand over time."));
+$("modelInfo").addEventListener("click",()=>toast("ZedLivo is being built from random initialization. No third-party pretrained AI is connected."));
 document.querySelectorAll(".suggestion").forEach(btn=>btn.addEventListener("click",()=>{if(btn.dataset.action==="image"){toggleImageMode();return}$("prompt").value=btn.dataset.prompt;updateSend();sendMessage()}));
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();newChat()}if(e.key==="Escape"){closeAuth();endVoiceMode();$("settingsOverlay").classList.remove("show")}});
 init();
