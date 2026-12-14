@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#000000"/>
+<meta name="description" content="ZedLivo — your multilingual AI companion for ideas, code, learning, images and voice."/>
+<title>ZedLivo AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{color-scheme:dark;--bg:#000000;--panel:#050505;--panel2:#0b0b0b;--line:#202020;--line2:#2c2c2c;--text:#f5f5f5;--muted:#929292;--soft:#bdbdbd;--accent:#d9d9d9;--blue:#9ab9ff;--danger:#ff7777;--radius:18px}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#000;color:var(--text);font-family:"DM Sans",system-ui,-apple-system,sans-serif}body{min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}a{color:inherit}.app{display:flex;min-height:100vh;background:#000}
+.sidebar{width:264px;flex:0 0 264px;background:#030303;border-right:1px solid #181818;display:flex;flex-direction:column;padding:18px 13px 14px;transition:transform .22s ease}
+.brand-row{display:flex;align-items:center;gap:11px;padding:4px 9px 22px}.brand-mark{width:31px;height:31px;border-radius:11px;background:#f2f2f2;color:#050505;display:grid;place-items:center;font-family:Manrope;font-weight:900;font-size:17px;box-shadow:0 0 24px #ffffff15}.brand-name{font-family:Manrope;font-size:17px;font-weight:800;letter-spacing:-.6px}.brand-tag{font-size:9px;color:#777;letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.new-chat{border:1px solid #262626;background:#090909;border-radius:12px;padding:11px 12px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px;text-align:left;transition:.18s}.new-chat:hover,.side-action:hover{background:#141414;border-color:#383838}.plus{font-size:20px;line-height:12px;color:#d9d9d9}
+.side-label{font-size:10px;color:#696969;letter-spacing:1.4px;text-transform:uppercase;padding:24px 10px 9px;font-weight:700}.history{overflow:auto;flex:1;min-height:100px}.history-item{width:100%;display:flex;align-items:center;gap:9px;background:transparent;border:0;border-radius:9px;padding:10px;color:#a6a6a6;font-size:12.5px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.history-item:hover,.history-item.active{background:#121212;color:#fff}.history-item span:last-child{overflow:hidden;text-overflow:ellipsis}.history-empty{padding:8px 10px;color:#5c5c5c;font-size:12px;line-height:1.5}
+.sidebar-bottom{border-top:1px solid #171717;padding-top:12px;display:grid;gap:7px}.side-action{background:transparent;border:1px solid transparent;border-radius:10px;padding:10px;display:flex;align-items:center;gap:10px;color:#9f9f9f;font-size:12px}.avatar{width:27px;height:27px;border-radius:50%;background:#252525;display:grid;place-items:center;color:#eee;font-size:11px;font-weight:700}
+.main{min-width:0;flex:1;display:flex;flex-direction:column;position:relative;background:#000;height:100vh}
+.topbar{height:62px;flex:0 0 62px;border-bottom:1px solid #171717;display:flex;align-items:center;justify-content:space-between;padding:0 25px;gap:14px}.top-left,.top-right{display:flex;align-items:center;gap:12px}.mobile-menu{display:none;background:transparent;border:0;color:#aaa;font-size:21px}.model-select{display:flex;align-items:center;gap:8px;background:transparent;border:0;color:#eee;font-family:Manrope;font-size:14px;font-weight:700;padding:8px 5px}.model-select small{font-family:"DM Sans";font-size:10px;color:#777;font-weight:500;border:1px solid #262626;padding:3px 6px;border-radius:6px}
+.status-pill{font-size:10px;color:#8a8a8a;display:flex;align-items:center;gap:6px}.status-dot{height:6px;width:6px;background:#69bb8c;border-radius:50%;box-shadow:0 0 8px #69bb8c65}.top-button{background:#080808;border:1px solid #252525;color:#d0d0d0;padding:8px 12px;border-radius:10px;font-size:12px}.top-button:hover{background:#151515}
+.content{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}.welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 24px 16px;text-align:center}.hero-emblem{width:66px;height:66px;border:1px solid #292929;border-radius:23px;display:grid;place-items:center;margin-bottom:24px;background:linear-gradient(145deg,#0e0e0e,#030303);box-shadow:0 0 55px #fff08}.hero-emblem svg{width:33px;height:33px}.welcome h1{font-family:Manrope;font-size:clamp(27px,4vw,40px);letter-spacing:-1.8px;margin:0 0 10px;font-weight:700}.welcome p{color:#898989;font-size:14px;margin:0 0 33px}.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(590px,100%)}.suggestion{background:#050505;border:1px solid #1d1d1d;border-radius:13px;padding:14px;text-align:left;display:flex;gap:12px;align-items:flex-start;transition:.18s;min-height:67px}.suggestion:hover{border-color:#464646;background:#0b0b0b}.suggestion-ico{width:28px;height:28px;border-radius:9px;background:#131313;display:grid;place-items:center;color:#c8c8c8;font-size:14px;flex:0 0 auto}.suggestion strong{display:block;font-size:12.5px;font-weight:600;margin-bottom:4px}.suggestion small{display:block;color:#777;font-size:11px;line-height:1.35}
+.chat-panel{display:none;flex:1;min-height:0;overflow-y:auto;padding:30px 20px 34px;scroll-behavior:smooth}.chat-inner{width:min(790px,100%);margin:0 auto;display:flex;flex-direction:column;gap:27px}.message{display:flex;gap:13px;align-items:flex-start;animation:fade .2s ease}.message.user{flex-direction:row-reverse}.message-avatar{width:31px;height:31px;border-radius:11px;flex:0 0 auto;display:grid;place-items:center;font-size:12px;font-weight:800}.message.assistant .message-avatar{background:#f1f1f1;color:#050505}.message.user .message-avatar{background:#202020;color:#e4e4e4;border-radius:50%}.message-body{min-width:0;max-width:calc(100% - 46px);line-height:1.72;font-size:14px;color:#e0e0e0}.message.user .message-body{background:#171717;border:1px solid #262626;border-radius:18px;padding:11px 15px;max-width:min(78%,620px);color:#f2f2f2}.message-body p{margin:0 0 11px}.message-body p:last-child{margin-bottom:0}.message-body pre{background:#090909;border:1px solid #262626;border-radius:12px;padding:14px;overflow:auto;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:#d6d6d6}.message-body code{font:12px ui-monospace,SFMono-Regular,Consolas,monospace;background:#151515;border:1px solid #292929;border-radius:5px;padding:2px 5px}.message-body img{max-width:100%;border-radius:12px;border:1px solid #292929;margin-top:8px}.message-meta{font-size:10px;color:#777;margin-top:7px}.typing{display:flex;gap:5px;padding:10px 0}.typing i{width:6px;height:6px;border-radius:50%;background:#888;animation:bounce .9s infinite alternate}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.composer-wrap{padding:14px 24px 18px;background:linear-gradient(transparent,#000 22%)}.composer{width:min(830px,100%);margin:0 auto;border:1px solid #333;background:#080808;border-radius:22px;padding:10px 12px 9px;box-shadow:0 15px 65px #000}.composer:focus-within{border-color:#555}.composer textarea{width:100%;resize:none;max-height:170px;min-height:31px;line-height:1.5;background:transparent;border:0;outline:0;color:#f1f1f1;padding:7px 7px 10px;font-size:14px}.composer textarea::placeholder{color:#777}.composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}.composer-tools{display:flex;align-items:center;gap:5px}.tool-button{height:34px;min-width:34px;border:1px solid transparent;background:transparent;border-radius:10px;color:#999;display:grid;place-items:center;padding:0 10px;font-size:12px}.tool-button:hover{background:#191919;color:#eee}.tool-button.active{background:#202020;color:#fff;border-color:#333}.tool-text{font-size:11px;color:#7d7d7d;margin-left:4px}.send-button{height:35px;width:36px;border:0;background:#f1f1f1;color:#050505;border-radius:12px;display:grid;place-items:center;font-size:17px;font-weight:700}.send-button:disabled{opacity:.35;cursor:not-allowed}.composer-note{text-align:center;color:#5c5c5c;font-size:10px;margin:10px auto 0}.attachment-preview{display:none;margin:4px 6px 10px;padding:8px 10px;background:#111;border:1px solid #282828;border-radius:11px;align-items:center;gap:10px;font-size:11px;color:#bdbdbd}.attachment-preview.show{display:flex}.attachment-preview button{margin-left:auto;background:transparent;border:0;color:#aaa;font-size:17px}.file-thumb{width:32px;height:32px;object-fit:cover;border-radius:6px;background:#222}.mode-label{display:none;margin:0 6px 7px;color:#a9c2ff;font-size:11px}
+.overlay{display:none;position:fixed;inset:0;background:#000c;z-index:20;align-items:center;justify-content:center;padding:18px}.overlay.show{display:flex}.dialog{width:min(420px,100%);background:#080808;border:1px solid #303030;border-radius:20px;padding:25px;box-shadow:0 25px 90px #000}.dialog h2{font-family:Manrope;font-size:21px;margin:0 0 7px}.dialog p{color:#888;font-size:12px;line-height:1.55;margin:0 0 20px}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:11px;color:#aaa}.field input,.field select{width:100%;height:43px;padding:0 12px;background:#030303;border:1px solid #292929;border-radius:10px;color:#eee;outline:0}.field input:focus,.field select:focus{border-color:#666}.dialog-actions{display:flex;gap:9px;margin-top:19px}.primary-btn,.secondary-btn{border-radius:10px;padding:11px 14px;font-size:12px;font-weight:700;flex:1}.primary-btn{background:#f0f0f0;color:#050505;border:0}.secondary-btn{background:#111;border:1px solid #303030;color:#ddd}.dialog-link{border:0;background:transparent;color:#aaa;text-decoration:underline;font-size:11px;margin-top:14px}.auth-error{display:none;color:#ff9292;background:#2a1010;border:1px solid #492020;border-radius:9px;padding:9px;font-size:11px;margin-top:12px}
+.voice-dialog{width:min(460px,100%);text-align:center;padding:30px}.voice-orb{width:116px;height:116px;border-radius:50%;border:1px solid #3b3b3b;background:radial-gradient(circle at 50% 40%,#242424,#080808 68%);display:grid;place-items:center;margin:8px auto 20px;box-shadow:0 0 50px #a9bfff12}.voice-orb.listening{animation:pulse 1.5s infinite}.voice-orb svg{width:35px;height:35px;color:#eee}.voice-status{color:#aaa;font-size:12px;margin:10px 0 24px}.voice-buttons{display:flex;justify-content:center;gap:10px}.voice-close{background:#1b1b1b;border:1px solid #333;border-radius:50%;width:45px;height:45px}.voice-stop{background:#eee;color:#050505;border:0;border-radius:50%;width:45px;height:45px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(15px);opacity:0;pointer-events:none;background:#171717;border:1px solid #343434;border-radius:11px;padding:11px 15px;font-size:12px;color:#eee;z-index:50;transition:.2s;max-width:calc(100vw - 30px)}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hidden{display:none!important}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@keyframes bounce{to{transform:translateY(-4px);opacity:.5}}@keyframes pulse{50%{box-shadow:0 0 0 15px #ffffff08,0 0 55px #a9bfff22}}
+@media(max-width:760px){.sidebar{position:fixed;z-index:15;inset:0 auto 0 0;transform:translateX(-105%);box-shadow:25px 0 70px #000;width:280px}.sidebar.open{transform:translateX(0)}.mobile-menu{display:block}.topbar{padding:0 14px;height:56px;flex-basis:56px}.status-pill{display:none}.composer-wrap{padding:10px 12px 13px}.welcome{padding:25px 15px 10px}.suggestions{grid-template-columns:1fr}.suggestion{min-height:58px}.chat-panel{padding:22px 13px}.message-body{font-size:13px}.message.user .message-body{max-width:85%}.tool-text{display:none}.top-button{padding:7px 9px}.brand-name{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="sidebar" id="sidebar">
+  <div class="brand-row"><div class="brand-mark">Z</div><div><div class="brand-name">ZedLivo</div><div class="brand-tag">AI workspace</div></div></div>
+  <button class="new-chat" id="newChat"><span class="plus">＋</span> New chat <span style="margin-left:auto;color:#666;font-size:10px">Ctrl K</span></button>
+  <div class="side-label">Recent</div>
+  <div class="history" id="history"><div class="history-empty">Your conversations will appear here.</div></div>
+  <div class="sidebar-bottom">
+   <button class="side-action" id="languageSettings"><span>文</span> Language & voice</button>
+   <button class="side-action" id="profileButton"><span class="avatar" id="userAvatar">Z</span><span id="profileLabel">Sign in to ZedLivo</span><span style="margin-left:auto">⋯</span></button>
+  </div>
+ </aside>
+ <main class="main">
+  <header class="topbar">
+   <div class="top-left"><button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button><button class="model-select" id="modelInfo">ZedLivo <small>AI</small></button></div>
+   <div class="top-right"><div class="status-pill"><span class="status-dot"></span> AI online</div><button class="top-button" id="voiceCall">◉ <span class="voice-top-label">Voice</span></button><button class="top-button" id="accountTop">Sign in</button></div>
+  </header>
+  <section class="content">
+   <div class="welcome" id="welcome">
+    <div class="hero-emblem"><svg viewBox="0 0 40 40" fill="none"><path d="M9 9h22L13 31h18" stroke="white" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 9l-5 8" stroke="#999" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <h1>What can I help with?</h1>
+    <p>Ideas, code, learning, images — let's make something useful.</p>
+    <div class="suggestions">
+     <button class="suggestion" data-prompt="Explain a difficult topic to me in simple Roman Urdu."><span class="suggestion-ico">✳</span><span><strong>Learn something</strong><small>Understand a topic, step by step</small></span></button>
+     <button class="suggestion" data-prompt="Help me write, debug, and improve some code."><span class="suggestion-ico">⌘</span><span><strong>Write or debug code</strong><small>Build, fix, and explain code</small></span></button>
+     <button class="suggestion" data-prompt="Help me solve a maths or science problem, showing every step."><span class="suggestion-ico">∑</span><span><strong>Solve a problem</strong><small>Maths, science, logic and more</small></span></button>
+     <button class="suggestion" data-action="image"><span class="suggestion-ico">▧</span><span><strong>Create an image</strong><small>Turn an idea into a visual</small></span></button>
+    </div>
+   </div>
+   <div class="chat-panel" id="chatPanel"><div class="chat-inner" id="chatInner"></div></div>
+  </section>
+  <div class="composer-wrap">
+   <div class="composer">
+    <div class="mode-label" id="modeLabel">✦ Image generation mode</div>
+    <div class="attachment-preview" id="attachmentPreview"><img class="file-thumb" id="fileThumb" alt=""/><span id="fileName"></span><button id="removeFile" aria-label="Remove attachment">×</button></div>
+    <textarea id="prompt" rows="1" placeholder="Message ZedLivo..."></textarea>
+    <div class="composer-bottom">
+     <div class="composer-tools">
+      <button class="tool-button" id="attachButton" title="Attach image or video">＋</button>
+      <button class="tool-button" id="imageMode" title="Generate image">▧</button>
+      <button class="tool-button" id="micButton" title="Voice input">♩</button>
+      <span class="tool-text" id="toolHint">Attach or ask anything</span>
+     </div>
+     <button class="send-button" id="sendButton" title="Send message" disabled>↑</button>
+    </div>
+   </div>
+   <div class="composer-note">ZedLivo can make mistakes. Check important information.</div>
+  </div>
+ </main>
+</div>
+
+<input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime" class="hidden"/>
+<div class="overlay" id="authOverlay">
+ <div class="dialog">
+  <div class="brand-row" style="padding:0 0 18px"><div class="brand-mark">Z</div><div><div class="brand-name">ZedLivo</div><div class="brand-tag">Your AI workspace</div></div></div>
+  <h2 id="authTitle">Welcome back</h2><p id="authDescription">Sign in to save your conversations and memories securely.</p>
+  <div class="field"><label for="authEmail">Email address</label><input type="email" id="authEmail" autocomplete="email" placeholder="you@example.com"/></div>
+  <div class="field"><label for="authPassword">Password</label><input type="password" id="authPassword" autocomplete="current-password" placeholder="At least 8 characters"/></div>
+  <div class="auth-error" id="authError"></div>
+  <div class="dialog-actions"><button class="primary-btn" id="authSubmit">Sign in</button><button class="secondary-btn" id="authSwitch">Create account</button></div>
+  <button class="dialog-link" id="authSkip">Close</button>
+ </div>
+</div>
+<div class="overlay" id="voiceOverlay">
+ <div class="dialog voice-dialog">
+  <div class="brand-row" style="justify-content:center;padding:0 0 4px"><div class="brand-mark">Z</div><div class="brand-name">ZedLivo Voice</div></div>
+  <div class="voice-orb" id="voiceOrb"><svg viewBox="0 0 24 24" fill="none"><rect x="9" y="2.5" width="6" height="12" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5m-3 0h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+  <h2 id="voiceTitle">Talk with ZedLivo</h2><div class="voice-status" id="voiceStatus">Tap Start and speak naturally.</div>
+  <div class="field" style="text-align:left"><label for="voiceLanguage">Spoken language</label><select id="voiceLanguage"><option value="auto">Auto / browser default</option><option value="ur-PK">Urdu (Pakistan)</option><option value="en-US">English (US)</option><option value="hi-IN">Hindi</option><option value="ar-SA">Arabic</option><option value="fr-FR">French</option><option value="es-ES">Spanish</option></select></div>
+  <div style="font-size:10px;color:#666;line-height:1.5;margin:-3px 0 18px">Voice mode uses browser speech recognition and speech output where supported. It does not identify a speaker's real-world identity or yet separate multiple speakers.</div>
+  <div class="voice-buttons"><button class="voice-close" id="voiceClose" title="Close">×</button><button class="voice-stop" id="voiceStart" title="Start voice">▶</button></div>
+ </div>
+</div>
+<div class="overlay" id="settingsOverlay">
+ <div class="dialog">
+  <h2>Language & voice</h2><p>Choose a voice-input language. Text chat supports natural language switching, including Roman Urdu and Hinglish.</p>
+  <div class="field"><label for="chatLanguage">Voice recognition language</label><select id="chatLanguage"><option value="auto">Auto / browser default</option><option value="ur-PK">Urdu (Pakistan)</option><option value="en-US">English (US)</option><option value="hi-IN">Hindi</option><option value="ar-SA">Arabic</option><option value="fr-FR">French</option><option value="es-ES">Spanish</option></select></div>
+  <div class="field"><label for="speechRate">Speech rate</label><input type="range" id="speechRate" min="0.75" max="1.25" step="0.05" value="1"/></div>
+  <div class="dialog-actions"><button class="primary-btn" id="settingsSave">Save</button><button class="secondary-btn" id="settingsClose">Close</button></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const SUPABASE_URL = "https://yaequxsijyezhrtywfdh.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_cN8VLdmMTKQNmS0J_LsGDA_UgUl24Zj";
+const API_BASE = "https://zedlivo-api.zedlivo.workers.dev";
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const $ = (id) => document.getElementById(id);
+let currentUser = null, currentConversation = null, messages = [], selectedFile = null, imageMode = false, busy = false;
+let authMode = "signin", voiceMode = false, voiceBusy = false, recognition = null, mediaRecorder = null, mediaStream = null, recordedChunks = [];
+let voiceLanguage = "auto", speechRate = 1;
+
+function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),3200)}
+function safeText(text){return String(text??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function formatText(text){
+ const escaped=safeText(text);
+ return escaped.split(/```/).map((part,i)=>i%2===1?'<pre><code>'+part.replace(/^[a-zA-Z0-9+#.-]+\n/,'')+'</code></pre>':part.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').split(/\n\n/).map(p=>'<p>'+p.replace(/\n/g,'<br>')+'</p>').join("")).join("");
+}
+function scrollBottom(){$("chatPanel").scrollTop=$("chatPanel").scrollHeight}
+function showWelcome(){ $("welcome").style.display="flex";$("chatPanel").style.display="none"; }
+function showChat(){ $("welcome").style.display="none";$("chatPanel").style.display="block"; }
+function setBusy(v){busy=v;$("sendButton").disabled=v||(!$("prompt").value.trim()&&!selectedFile&&!imageMode);$("sendButton").textContent=v?"…":"↑"}
+function updateSend(){ $("sendButton").disabled=busy||(!$("prompt").value.trim()&&!selectedFile&&!imageMode); }
+function renderHistory(items){
+ const el=$("history");el.innerHTML="";
+ if(!items?.length){el.innerHTML='<div class="history-empty">Your conversations will appear here.</div>';return}
+ for(const item of items){
+  const btn=document.createElement("button");btn.className="history-item"+(item.id===currentConversation?" active":"");btn.innerHTML='<span style="color:#777">◷</span><span></span>';
+  btn.lastElementChild.textContent=item.title||"New chat";btn.title=item.title||"New chat";
+  btn.addEventListener("click",()=>loadConversation(item.id));el.appendChild(btn);
+ }
+}
+async function refreshHistory(){
+ if(!currentUser){renderHistory([]);return}
+ const {data,error}=await supabase.from("conversations").select("id,title,updated_at").order("updated_at",{ascending:false}).limit(40);
+ if(error){console.warn(error);return}renderHistory(data||[]);
+}
+function appendMessage(role,content,extra={}){
+ showChat();const el=document.createElement("div");el.className="message "+role;
+ const avatar=role==="assistant"?"Z":(currentUser?.email?.[0]||"Y").toUpperCase();
+ const body=document.createElement("div");body.className="message-body";
+ body.innerHTML=formatText(content);
+ if(extra.imageUrl){const img=document.createElement("img");img.src=extra.imageUrl;img.alt="Generated image";body.appendChild(img)}
+ if(extra.attachment){const meta=document.createElement("div");meta.className="message-meta";meta.textContent="Attached: "+extra.attachment;body.appendChild(meta)}
+ if(extra.typing){body.innerHTML='<div class="typing"><i></i><i></i><i></i></div>'}
+ const av=document.createElement("div");av.className="message-avatar";av.textContent=avatar;
+ el.append(av,body);$("chatInner").appendChild(el);scrollBottom();return {el,body};
+}
+function setProfile(){
+ if(currentUser){$("profileLabel").textContent=currentUser.email||"Signed in";$("userAvatar").textContent=(currentUser.email||"Z")[0].toUpperCase();$("accountTop").textContent="Sign out"}
+ else{$("profileLabel").textContent="Sign in to ZedLivo";$("userAvatar").textContent="Z";$("accountTop").textContent="Sign in"}
+}
+function showAuth(mode="signin"){authMode=mode;$("authTitle").textContent=mode==="signin"?"Welcome back":"Create your account";$("authDescription").textContent=mode==="signin"?"Sign in to save your conversations and memories securely.":"Create a free account to start using ZedLivo."; $("authSubmit").textContent=mode==="signin"?"Sign in":"Create account";$("authSwitch").textContent=mode==="signin"?"Create account":"I have an account";$("authOverlay").classList.add("show");$("authError").style.display="none"}
+function closeAuth(){$("authOverlay").classList.remove("show")}
+async function submitAuth(){
+ const email=$("authEmail").value.trim(),password=$("authPassword").value;
+ const err=$("authError");err.style.display="none";
+ if(!email||password.length<8){err.textContent="Enter a valid email and a password with at least 8 characters.";err.style.display="block";return}
+ $("authSubmit").disabled=true;
+ try{
+  const result=authMode==="signin"?await supabase.auth.signInWithPassword({email,password}):await supabase.auth.signUp({email,password});
+  if(result.error)throw result.error;
+  if(authMode==="signup"&&!result.data.session){toast("Check your email to confirm your account, then sign in.");authMode="signin";$("authSwitch").textContent="Create account";$("authSubmit").textContent="Sign in";return}
+  currentUser=result.data.user;closeAuth();setProfile();await refreshHistory();toast("Welcome to ZedLivo.");
+ }catch(e){err.textContent=e.message||"Authentication failed.";err.style.display="block"}
+ finally{$("authSubmit").disabled=false}
+}
+async function ensureConversation(firstPrompt){
+ if(currentConversation)return currentConversation;
+ const title=firstPrompt.slice(0,54)+(firstPrompt.length>54?"…":"");
+ const {data,error}=await supabase.from("conversations").insert({user_id:currentUser.id,title}).select("id").single();
+ if(error)throw error;currentConversation=data.id;await refreshHistory();return currentConversation;
+}
+async function persistMessage(role,content){
+ if(!currentUser||!currentConversation)return;
+ const {error}=await supabase.from("messages").insert({conversation_id:currentConversation,user_id:currentUser.id,role,content});
+ if(error)console.warn("Could not save message",error.message);
+ await supabase.from("conversations").update({updated_at:new Date().toISOString()}).eq("id",currentConversation);
+}
+async function loadConversation(id){
+ if(!currentUser)return;
+ const {data,error}=await supabase.from("messages").select("id,role,content,created_at").eq("conversation_id",id).order("created_at",{ascending:true}).limit(200);
+ if(error){toast(error.message);return}
+ currentConversation=id;messages=(data||[]).map(m=>({role:m.role,content:m.content}));
+ $("chatInner").innerHTML="";messages.forEach(m=>appendMessage(m.role,m.content));await refreshHistory();$("sidebar").classList.remove("open");
+}
+function newChat(){currentConversation=null;messages=[];$("chatInner").innerHTML="";showWelcome();refreshHistory();$("prompt").focus();$("sidebar").classList.remove("open")}
+async function getSessionToken(){const {data}=await supabase.auth.getSession();return data.session?.access_token||null}
+async function api(path,body,asBlob=false){
+ const token=await getSessionToken();if(!token)throw new Error("Please sign in again.");
+ const response=await fetch(API_BASE+path,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify(body)});
+ if(!response.ok){let message="Request failed ("+response.status+")";try{message=(await response.json()).error||message}catch{}throw new Error(message)}
+ return asBlob?response.blob():response.json();
+}
+function fileToData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(",")[1]);r.onerror=reject;r.readAsDataURL(file)})}
+function chooseFile(file){
+ if(!file)return;
+ if(file.size>45*1024*1024){toast("Choose a file smaller than 45 MB.");return}
+ selectedFile=file;$("fileName").textContent=file.name;
+ if(file.type.startsWith("image/")){$("fileThumb").src=URL.createObjectURL(file);$("fileThumb").style.display="block"}
+ else{$("fileThumb").removeAttribute("src");$("fileThumb").style.display="none"}
+ $("attachmentPreview").classList.add("show");updateSend();
+}
+function clearFile(){selectedFile=null;$("attachmentPreview").classList.remove("show");$("fileThumb").removeAttribute("src");updateSend()}
+function sampleVideoFrames(file){
+ return new Promise((resolve,reject)=>{
+  const video=document.createElement("video"),src=URL.createObjectURL(file);video.muted=true;video.playsInline=true;video.preload="auto";video.src=src;
+  video.onerror=()=>{URL.revokeObjectURL(src);reject(new Error("This video could not be read by the browser."))};
+  video.onloadedmetadata=async()=>{
+   try{
+    const duration=video.duration;if(!Number.isFinite(duration)||duration<=0)throw new Error("Invalid video duration.");
+    const count=Math.min(6,Math.max(1,Math.ceil(duration/12)));const times=Array.from({length:count},(_,i)=>Math.min(Math.max(0.1,duration-0.1),count===1?duration/2:(duration*(i+0.5)/count)));
+    const frames=[];
+    for(const time of times){
+     video.currentTime=time;await new Promise(ok=>video.addEventListener("seeked",ok,{once:true}));
+     const scale=Math.min(1,768/video.videoWidth);const canvas=document.createElement("canvas");canvas.width=Math.round(video.videoWidth*scale);canvas.height=Math.round(video.videoHeight*scale);
+     canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
+     frames.push({imageBase64:canvas.toDataURL("image/jpeg",0.72).split(",")[1],mimeType:"image/jpeg",time});
+    }
+    URL.revokeObjectURL(src);resolve(frames);
+   }catch(e){URL.revokeObjectURL(src);reject(e)}
+  };
+ });
+}
+async function sendMessage(overrideText=null,fromVoice=false){
+ if(busy)return;
+ if(!currentUser){showAuth();return}
+ const text=(overrideText??$("prompt").value).trim();const file=selectedFile;
+ if(!text&&!file&&!imageMode)return;
+ const userText=text||(imageMode?"Create an image from this idea.":file?.type.startsWith("image/")?"Please analyze this image.":"Please analyze this video.");
+ $("prompt").value="";$("prompt").style.height="auto";updateSend();setBusy(true);
+ if(!currentConversation&&messages.length===0){messages=[]}
+ try{
+  await ensureConversation(userText);
+  const attachment=file?file.name:null;
+  appendMessage("user",userText,{attachment});messages.push({role:"user",content:userText});await persistMessage("user",userText+(attachment?" [Attachment: "+attachment+"]":""));
+  const typing=appendMessage("assistant","",{typing:true});
+  let reply="",imageUrl=null;
+  if(imageMode){
+   const blob=await api("/api/image",{prompt:userText},true);imageUrl=URL.createObjectURL(blob);reply="Here's the image I generated.";
+  }else if(file?.type.startsWith("image/")){
+   const base64=await fileToData(file);const result=await api("/api/vision",{imageBase64:base64,mimeType:file.type,prompt:text||"Analyze this image in detail."});
+   reply=result.reply||"I couldn't read this image.";
+  }else if(file?.type.startsWith("video/")){
+   const frames=await sampleVideoFrames(file);const result=await api("/api/video",{frames,prompt:text||"Summarize this video and describe the sequence of events."});
+   reply=(result.reply||"I couldn't analyze this video.")+"\n\nNote: this analysis samples "+result.frameCount+" frames, not every video frame.";
+  }else{
+   const result=await api("/api/chat",{messages:messages.map(m=>({role:m.role,content:m.content}))});reply=result.reply||"I couldn't generate a response.";
+  }
+  typing.body.innerHTML=formatText(reply);
+  if(imageUrl){const img=document.createElement("img");img.src=imageUrl;img.alt="AI-generated image";typing.body.appendChild(img)}
+  messages.push({role:"assistant",content:reply});await persistMessage("assistant",reply);await refreshHistory();
+  if(fromVoice){speakReply(reply)}
+ }catch(e){
+  typingSafeError(e);
+ }finally{
+  setBusy(false);if(file)clearFile();if(imageMode){imageMode=false;$("imageMode").classList.remove("active");$("modeLabel").style.display="none"}
+  $("prompt").focus();
+ }
+ function typingSafeError(e){const node=$("chatInner").lastElementChild?.querySelector(".message-body");if(node)node.textContent=e.message||"Something went wrong.";else appendMessage("assistant",e.message||"Something went wrong.");toast(e.message||"AI request failed.");}
+}
+function speakReply(text){
+ if(!("speechSynthesis" in window)){toast("Speech output is not available in this browser.");voiceBusy=false;return}
+ speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text.slice(0,3500));utterance.rate=speechRate;
+ const lang=$("voiceLanguage").value==="auto"?navigator.language:$("voiceLanguage").value;utterance.lang=lang==="auto"?navigator.language:lang;
+ utterance.onstart=()=>{$("voiceStatus").textContent="ZedLivo is speaking…";$("voiceOrb").classList.remove("listening")};
+ utterance.onend=()=>{voiceBusy=false;if(voiceMode)startSpeechRecognition()};
+ utterance.onerror=()=>{voiceBusy=false;if(voiceMode)startSpeechRecognition()};
+ speechSynthesis.speak(utterance);
+}
+function recognitionLanguage(){const v=$("voiceLanguage").value;return v==="auto"?(navigator.language||"en-US"):v}
+function startSpeechRecognition(){
+ if(!voiceMode||voiceBusy)return;
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){startRecorder();return}
+ try{
+  recognition=new SR();recognition.lang=recognitionLanguage();recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
+  let finalText="";
+  recognition.onstart=()=>{$("voiceStatus").textContent="Listening… speak now";$("voiceOrb").classList.add("listening");$("voiceStart").textContent="■"};
+  recognition.onresult=(event)=>{let interim="";for(let i=event.resultIndex;i<event.results.length;i++){const t=event.results[i][0].transcript;if(event.results[i].isFinal)finalText+=t;else interim+=t}$("voiceStatus").textContent=finalText||interim||"Listening…";if(finalText.trim()){voiceBusy=true;recognition.stop();$("voiceStatus").textContent="Thinking…";sendMessage(finalText.trim(),true)}};
+  recognition.onerror=(event)=>{$("voiceStatus").textContent=event.error==="not-allowed"?"Microphone permission denied.":"Voice error: "+event.error;};
+  recognition.onend=()=>{if(voiceMode&&!voiceBusy)setTimeout(startSpeechRecognition,350);else if(!voiceMode)$("voiceOrb").classList.remove("listening")};
+  recognition.start();
+ }catch(e){$("voiceStatus").textContent="Voice recognition could not start: "+e.message}
+}
+async function startRecorder(){
+ try{
+  mediaStream=await navigator.mediaDevices.getUserMedia({audio:true});recordedChunks=[];mediaRecorder=new MediaRecorder(mediaStream);
+  mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data)};
+  mediaRecorder.onstop=async()=>{
+   $("voiceStatus").textContent="Transcribing…";
+   try{const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||"audio/webm"});const base64=await fileToData(blob);const result=await api("/api/transcribe",{audioBase64:base64});if(result.transcript){voiceBusy=true;await sendMessage(result.transcript,true)}else{$("voiceStatus").textContent="No speech detected. Try again."}}
+   catch(e){$("voiceStatus").textContent=e.message;voiceBusy=false}
+   mediaStream?.getTracks().forEach(t=>t.stop());mediaStream=null;
+  };
+  mediaRecorder.start();$("voiceStatus").textContent="Recording… tap Stop when finished";$("voiceOrb").classList.add("listening");$("voiceStart").textContent="■";
+ }catch(e){$("voiceStatus").textContent="Microphone unavailable: "+e.message}
+}
+function stopRecorder(){if(mediaRecorder&&mediaRecorder.state!=="inactive")mediaRecorder.stop()}
+function startVoiceMode(){
+ if(!currentUser){showAuth();return}
+ voiceMode=true;voiceBusy=false;$("voiceOverlay").classList.add("show");$("voiceTitle").textContent="Talk with ZedLivo";$("voiceStatus").textContent="Starting microphone…";$("voiceStart").textContent="■";startSpeechRecognition();
+}
+function endVoiceMode(){
+ voiceMode=false;voiceBusy=false;try{recognition?.stop()}catch{};try{stopRecorder()}catch{};if("speechSynthesis" in window)speechSynthesis.cancel();mediaStream?.getTracks().forEach(t=>t.stop());mediaStream=null;$("voiceOverlay").classList.remove("show");$("voiceOrb").classList.remove("listening");
+}
+function toggleImageMode(){imageMode=!imageMode;$("imageMode").classList.toggle("active",imageMode);$("modeLabel").style.display=imageMode?"block":"none";$("prompt").placeholder=imageMode?"Describe the image you want to create…":"Message ZedLivo…";$("toolHint").textContent=imageMode?"Image generation":"Attach or ask anything";updateSend();$("prompt").focus()}
+async function init(){
+ const {data}=await supabase.auth.getSession();currentUser=data.session?.user||null;setProfile();
+ supabase.auth.onAuthStateChange(async(_event,session)=>{currentUser=session?.user||null;setProfile();if(currentUser){closeAuth();await refreshHistory()}else{renderHistory([]);newChat()}});
+ if(currentUser)await refreshHistory();else renderHistory([]);
+}
+$("newChat").addEventListener("click",newChat);
+$("mobileMenu").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+$("accountTop").addEventListener("click",async()=>{if(currentUser){await supabase.auth.signOut();currentUser=null;setProfile();newChat();toast("Signed out.")}else showAuth()});
+$("profileButton").addEventListener("click",()=>currentUser?toast(currentUser.email):showAuth());
+$("authSubmit").addEventListener("click",submitAuth);
+$("authSwitch").addEventListener("click",()=>showAuth(authMode==="signin"?"signup":"signin"));
+$("authSkip").addEventListener("click",closeAuth);
+$("authPassword").addEventListener("keydown",e=>{if(e.key==="Enter")submitAuth()});
+$("authEmail").addEventListener("keydown",e=>{if(e.key==="Enter")$("authPassword").focus()});
+$("prompt").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,170)+"px";updateSend()});
+$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});
+$("sendButton").addEventListener("click",()=>sendMessage());
+$("attachButton").addEventListener("click",()=>$("fileInput").click());
+$("fileInput").addEventListener("change",e=>{chooseFile(e.target.files?.[0]);e.target.value=""});
+$("removeFile").addEventListener("click",clearFile);
+$("imageMode").addEventListener("click",toggleImageMode);
+$("micButton").addEventListener("click",startVoiceMode);
+$("voiceCall").addEventListener("click",startVoiceMode);
+$("voiceStart").addEventListener("click",()=>{if(!voiceMode)return;if(mediaRecorder&&mediaRecorder.state==="recording"){stopRecorder();$("voiceStart").textContent="▶"}else{try{recognition?.stop()}catch{};startSpeechRecognition()}});
+$("voiceClose").addEventListener("click",endVoiceMode);
+$("languageSettings").addEventListener("click",()=>$("settingsOverlay").classList.add("show"));
+$("settingsClose").addEventListener("click",()=>$("settingsOverlay").classList.remove("show"));
+$("settingsSave").addEventListener("click",()=>{voiceLanguage=$("chatLanguage").value;$("voiceLanguage").value=voiceLanguage;speechRate=Number($("speechRate").value);$("settingsOverlay").classList.remove("show");toast("Voice preferences saved.")});
+$("modelInfo").addEventListener("click",()=>toast("ZedLivo uses cloud-hosted AI models. Model routing will expand over time."));
+document.querySelectorAll(".suggestion").forEach(btn=>btn.addEventListener("click",()=>{if(btn.dataset.action==="image"){toggleImageMode();return}$("prompt").value=btn.dataset.prompt;updateSend();sendMessage()}));
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();newChat()}if(e.key==="Escape"){closeAuth();endVoiceMode();$("settingsOverlay").classList.remove("show")}});
+init();
+</script>
+</body>
+</html>
