@@ -1,0 +1,151 @@
+name: ZedLivo Kaggle GPU smoke test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/kaggle-gpu-smoke.yml"
+      - "training/kaggle_smoke.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zedlivo-kaggle-smoke
+  cancel-in-progress: false
+
+jobs:
+  gpu-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_CONFIG_DIR: ${{ github.workspace }}/.kaggle-config
+    steps:
+      - name: Check out ZedLivo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Kaggle CLI
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --upgrade kaggle
+          kaggle --version
+
+      - name: Verify Kaggle token and inspect free accelerator quota
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${KAGGLE_API_TOKEN:-}" ]]; then
+            echo "::error::GitHub Actions secret KAGGLE_API_TOKEN is missing or empty."
+            exit 1
+          fi
+
+          # This authenticates and reports quota; it does not launch a GPU job.
+          kaggle quota
+
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          config_dir = Path(os.environ["KAGGLE_CONFIG_DIR"])
+          cache_file = config_dir / "access_token_cache.json"
+          if not cache_file.exists():
+              raise SystemExit(
+                  "Kaggle accepted no cached account identity after quota lookup. "
+                  "Check the API token and Kaggle CLI authentication."
+              )
+          cache = json.loads(cache_file.read_text(encoding="utf-8"))
+          username = cache.get("username")
+          if not isinstance(username, str) or not username.strip():
+              raise SystemExit("Kaggle CLI did not return an account username.")
+          username = username.strip()
+          print(f"Authenticated Kaggle account: {username}")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
+              env_file.write(f"KAGGLE_USERNAME_SLUG={username}\n")
+              env_file.write(f"ZEDLIVO_KERNEL_REF={username}/zedlivo-gpu-smoke-test\n")
+          PY
+
+      - name: Prepare private GPU smoke-test kernel
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p kaggle-kernel
+          cp training/kaggle_smoke.py kaggle-kernel/kaggle_smoke.py
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          metadata = {
+              "id": f'{os.environ["KAGGLE_USERNAME_SLUG"]}/zedlivo-gpu-smoke-test',
+              "title": "ZedLivo GPU Smoke Test",
+              "code_file": "kaggle_smoke.py",
+              "language": "python",
+              "kernel_type": "script",
+              "is_private": "true",
+              "enable_gpu": "true",
+              "enable_internet": "false",
+              "machine_shape": "NvidiaTeslaT4",
+              "dataset_sources": [],
+              "competition_sources": [],
+              "kernel_sources": [],
+              "model_sources": [],
+          }
+          Path("kaggle-kernel/kernel-metadata.json").write_text(
+              json.dumps(metadata, indent=2), encoding="utf-8"
+          )
+          PY
+
+      - name: Launch the small Kaggle GPU check
+        run: |
+          set -euo pipefail
+          kaggle kernels push --path kaggle-kernel --accelerator NvidiaTeslaT4 --timeout 900
+
+      - name: Wait for Kaggle kernel and collect logs/output
+        shell: bash
+        run: |
+          set -euo pipefail
+          completed=false
+          for attempt in $(seq 1 36); do
+            status="$(kaggle kernels status "$ZEDLIVO_KERNEL_REF" 2>&1 || true)"
+            echo "Kaggle status check $attempt/36:"
+            echo "$status"
+            lowered="$(printf '%s' "$status" | tr '[:upper:]' '[:lower:]')"
+
+            if printf '%s' "$lowered" | grep -Eq 'complete|succeeded'; then
+              completed=true
+              break
+            fi
+            if printf '%s' "$lowered" | grep -Eq '(^|[^a-z])(error|failed)([^a-z]|$)'; then
+              echo "Kaggle kernel reported an error. Fetching logs..."
+              kaggle kernels logs "$ZEDLIVO_KERNEL_REF" || true
+              exit 1
+            fi
+            sleep 20
+          done
+
+          mkdir -p kaggle-output
+          if [[ "$completed" != "true" ]]; then
+            echo "Kaggle kernel did not finish within the monitoring window."
+            kaggle kernels logs "$ZEDLIVO_KERNEL_REF" || true
+            exit 1
+          fi
+
+          kaggle kernels logs "$ZEDLIVO_KERNEL_REF" || true
+          kaggle kernels output "$ZEDLIVO_KERNEL_REF" --path kaggle-output
+          test -s kaggle-output/zedlivo-gpu-smoke.json
+
+      - name: Save GPU test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zedlivo-kaggle-gpu-smoke
+          path: kaggle-output/
+          if-no-files-found: warn
