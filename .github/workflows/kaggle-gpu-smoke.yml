@@ -7,6 +7,8 @@ on:
       - ".github/workflows/kaggle-gpu-smoke.yml"
       - "training/kaggle_smoke.py"
   workflow_dispatch:
+  issues:
+    types: [opened]
 
 permissions:
   contents: read
@@ -17,6 +19,7 @@ concurrency:
 
 jobs:
   gpu-smoke-test:
+    if: github.event_name != 'issues' || github.event.issue.title == 'Run ZedLivo Kaggle GPU smoke test'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
