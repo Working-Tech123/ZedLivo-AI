@@ -103,6 +103,10 @@ jobs:
         run: |
           set -euo pipefail
           kaggle kernels push --path kaggle-kernel --accelerator NvidiaTeslaT4 --timeout 900
+          mkdir -p kaggle-submitted
+          kaggle kernels pull "$ZEDLIVO_KERNEL_REF" --path kaggle-submitted --metadata
+          echo "Kaggle saved kernel metadata:"
+          cat kaggle-submitted/kernel-metadata.json
 
       - name: Wait for Kaggle kernel and collect logs/output
         shell: bash
@@ -137,6 +141,17 @@ jobs:
           kaggle kernels logs "$ZEDLIVO_KERNEL_REF" || true
           kaggle kernels output "$ZEDLIVO_KERNEL_REF" --path kaggle-output
           test -s kaggle-output/zedlivo-gpu-smoke.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("kaggle-output/zedlivo-gpu-smoke.json").read_text(encoding="utf-8"))
+          print(json.dumps(report, indent=2))
+          if not report.get("cuda_available"):
+              raise SystemExit("Kaggle ran the notebook but did not expose a CUDA GPU. See nvidia-smi diagnostics above.")
+          if report.get("cuda_matmul") != "passed":
+              raise SystemExit("CUDA device was detected but the GPU operation did not pass.")
+          PY
 
       - name: Save GPU test report
         if: always()
