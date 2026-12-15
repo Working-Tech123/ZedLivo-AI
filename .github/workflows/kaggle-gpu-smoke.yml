@@ -53,21 +53,14 @@ jobs:
           kaggle quota
 
           python - <<'PY'
-          import json
           import os
-          from pathlib import Path
+          from kaggle.api.kaggle_api_extended import KaggleApi
 
-          config_dir = Path(os.environ["KAGGLE_CONFIG_DIR"])
-          cache_file = config_dir / "access_token_cache.json"
-          if not cache_file.exists():
-              raise SystemExit(
-                  "Kaggle accepted no cached account identity after quota lookup. "
-                  "Check the API token and Kaggle CLI authentication."
-              )
-          cache = json.loads(cache_file.read_text(encoding="utf-8"))
-          username = cache.get("username")
+          api = KaggleApi()
+          api.authenticate()
+          username = api.config_values.get("username")
           if not isinstance(username, str) or not username.strip():
-              raise SystemExit("Kaggle CLI did not return an account username.")
+              raise SystemExit("Kaggle authenticated but did not return an account username.")
           username = username.strip()
           print(f"Authenticated Kaggle account: {username}")
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
